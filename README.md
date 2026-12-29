@@ -167,6 +167,23 @@ class MySignal:
 
 Add it to your config and backtest. No core code changes needed.
 
+## Crowd Chatter Signal
+
+`crowd_chatter` scores a ticker by how much it is being talked about compared with its own usual level: the latest weekday's mention count against the earlier weekdays of the last 7 days (`ASSETFEED_DAYS` changes the window, as far as your key allows), using [AssetFeed](https://assetfeed.com/market-data/api?utm_source=github&utm_medium=pr&utm_campaign=integrations&utm_content=yass) counts. It is not in `example.yaml`. Add it to your own config:
+
+```yaml
+signals:
+  - name: crowd_chatter
+    weight: 0.10
+```
+
+```bash
+export ASSETFEED_API_KEY=your_key
+ASSETFEED_LIVE=1 poetry run screener screen
+```
+
+It is for live screens only. A signal is not told which date it is scoring, so with `ASSETFEED_LIVE=1` a backtest or `screen --as-of` would use this week's posts for past dates. Without that variable (or without a key) the signal is neutral. It asks about the 30 largest market caps that pass the filters (`ASSETFEED_MAX_TICKERS` changes that), one request each, once a day. A rejected key or a reached request limit is named in the log.
+
 ## Architecture
 
 ```
